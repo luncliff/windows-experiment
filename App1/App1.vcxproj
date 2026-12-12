@@ -69,9 +69,12 @@
       <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
       <WarningLevel>Level4</WarningLevel>
       <PreprocessorDefinitions>DISABLE_XAML_GENERATED_MAIN;SPDLOG_USE_STD_FORMAT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(PkgWinPixEventRuntime)\Include\WinPixEventRuntime;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
+      <AdditionalLibraryDirectories>$(PkgWinPixEventRuntime)\bin\$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>WinPixEventRuntime.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
@@ -211,19 +214,13 @@
     <PackageReference Include="Microsoft.Windows.CppWinRT" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
-    <PackageReference Include="WinPixEventRuntime" />
+    <!-- The package's build assets pick the UAP variant, which imports the *_APP CRT missing from a desktop-hosted WinUI 3 app -->
+    <PackageReference Include="WinPixEventRuntime" GeneratePathProperty="true" ExcludeAssets="build" />
   </ItemGroup>
-  <!-- vcpkg installs during the build, so the DLLs must be globbed inside a target to be packaged -->
-  <Target Name="IncludeNativeBinaries" BeforeTargets="AssignTargetPaths" DependsOnTargets="VcpkgInstallManifestDependencies">
-    <MSBuild Projects="..\Shared2\Shared2.vcxproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);Platform=$(Platform)">
-      <Output TaskParameter="TargetOutputs" ItemName="_Shared2Dll" />
-    </MSBuild>
-    <ItemGroup>
-      <Content Include="@(_Shared2Dll)" CopyToOutputDirectory="PreserveNewest" />
-      <Content Include="$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\*.dll" Condition="'$(Configuration)'=='Release'" CopyToOutputDirectory="PreserveNewest" />
-      <Content Include="$(VcpkgInstalledDir)$(VcpkgTriplet)\debug\bin\*.dll" Condition="'$(Configuration)'=='Debug'" CopyToOutputDirectory="PreserveNewest" />
-    </ItemGroup>
-  </Target>
+  <ItemGroup>
+    <Content Include="$(PkgWinPixEventRuntime)\bin\$(Platform)\WinPixEventRuntime.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\NativeBinaries.targets" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
 </Project>
