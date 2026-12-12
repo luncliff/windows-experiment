@@ -1,0 +1,41 @@
+name: UI Tests
+
+# Manual: drives the packaged App1 with FlaUI. Needs an interactive desktop, Developer Mode (loose MSIX registration)
+# and the Windows App Runtime framework. Not verified on GitHub-hosted runners yet.
+on:
+  workflow_dispatch:
+
+jobs:
+  flaui:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x64
+
+      - uses: lukka/run-vcpkg@v11.5
+        with:
+          vcpkgDirectory: "C:/vcpkg"
+          vcpkgGitCommitId: "9eec002df1cd109f8f104cd966a763daf9751489" # 2026.10.16
+          runVcpkgInstall: false
+
+      - name: "Run vcpkg integrate"
+        run: vcpkg integrate install
+
+      - name: "Build(x64/Debug)"
+        run: MSBuild windows-experiment.sln -restore /p:Platform=x64 /p:Configuration=Debug /nodeReuse:false
+        env:
+          VCPKG_FEATURE_FLAGS: "registries,binarycaching,manifests"
+
+      - name: "Enable Developer Mode, install Windows App Runtime"
+        run: |
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1
+          ./scripts/install-runtime.ps1
+
+      - name: "Run FlaUI tests"
+        run: dotnet test UITests/UITests.csproj --no-build --nologo

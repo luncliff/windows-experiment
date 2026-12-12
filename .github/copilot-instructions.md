@@ -3,6 +3,9 @@
 ## Guidelines
 
 - Build and test before and after source changes. Use the [README.md](../README.md) and [analysis.yml](./workflows/analysis.yml) to confirm latest build/test steps.
+- Toolchain: Visual Studio 2026 (MSVC v145), C++23, Windows App SDK as `PackageReference` (versions in [Directory.Packages.props](../Directory.Packages.props)), vcpkg in manifest mode. App1 is a single-project MSIX (no wapproj).
+- A new native DLL that must run inside the MSIX goes through [NativeBinaries.targets](../NativeBinaries.targets) (packaged only if it is a `Content` item with `CopyToOutputDirectory`).
+- Don't reference NuGet packages whose build assets select the UAP variant of a native DLL (like WinPixEventRuntime). The `*_APP` CRT they import is not available to the desktop-hosted app.
 - Try web search to gather more references. If search result is not useful, request to user to provide more context or details. List the references in the README.md file's "References" section.
 
 ## Code Design and Implementation Strategies
@@ -16,6 +19,7 @@ The followings are for [App1](../App1/App1.vcxproj) project and [Shared1](../Sha
 - Each Page will use Navigation parameters to acquire its required ViewModel instances.
   - For example, [SettingsPage](../App1/SettingsPage.xaml.cpp) class overrides XAML Control virtual functions like [Page.OnNavigatedFrom](https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.controls.page.onnavigatedfrom) and [Page.OnNavigatedTo](https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.controls.page.onnavigatedto). For those existing functions in XAML, it will use PascalCase.
 - Like the [on_settings_changed](../App1/MainWindow.xaml.cpp) function of the MainWindow class, some classes may register event handlers to [SettingsViewModel](../App1/SettingsViewModel.idl) class. They will use event to read changed settings, then change their status and UI/UX related behaviors.
+- The [UITests](../UITests/UITests.csproj) project drives App1 with FlaUI. `x:Name` is exposed as the UIA AutomationId, so name every control a UI test needs. Don't rely on localized text (the Settings item is found by `SettingsItem`).
 
 ### :construction: XAML UserControl
 

@@ -42,30 +42,27 @@ jobs:
         with:
           msbuild-architecture: x64
       - uses: darenm/Setup-VSTest@v1.3
-      - uses: NuGet/setup-nuget@v2
-        with:
-           nuget-version: '6.x'
       - uses: SonarSource/sonarqube-scan-action/install-build-wrapper@v6
 
       - uses: lukka/run-vcpkg@v11.5
         with:
           vcpkgDirectory: "C:/vcpkg"
-          vcpkgGitCommitId: "ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0" # 2025.06.13
+          vcpkgGitCommitId: "9eec002df1cd109f8f104cd966a763daf9751489" # 2026.10.16
           runVcpkgInstall: false
 
-      - name: "Run vcpkg, NuGet Restore"
-        run: |
-          vcpkg integrate install
-          # nuget restore windows-experiment.sln
-          nuget restore packages.config -SolutionDirectory .
+      - name: "Run vcpkg integrate"
+        run: vcpkg integrate install
 
-      - name: "Run build-wrapper(x64/Debug)"
+      - name: "Run build-wrapper(x64/Debug)" # -restore: NuGet packages are PackageReference, vcpkg manifest installs during the build
         run: |
           build-wrapper-win-x86-64 --out-dir "bw-output" `
-            MSBuild windows-experiment.sln "/t:Shared1;Shared2;App1;UnitTestApp1" /p:platform="x64" /p:configuration="Debug" `
+            MSBuild windows-experiment.sln -restore "/t:Shared1;Shared2;App1;UnitTestApp1" /p:platform="x64" /p:configuration="Debug" `
               /nodeReuse:false /p:BuildProjectReferences=false
         env:
           VCPKG_FEATURE_FLAGS: "registries,binarycaching,manifests"
+
+      - name: "Install Windows App Runtime"
+        run: ./scripts/install-runtime.ps1
 
       - name: "Run VSTest(x64/Debug)" # https://github.com/sonarsource-cfamily-examples/windows-msbuild-vscoverage-gh-actions-sc
         run: |
