@@ -7,14 +7,8 @@
   "license": "CC0-1.0",
   "supports": "windows",
   "dependencies": [
-    {
-      "name": "opencl",
-      "version>=": "v2024.10.24"
-    },
-    {
-      "name": "opencl-headers",
-      "version>=": "v2024.10.24"
-    },
+    "opencl",
+    "opencl-headers",
     "spdlog"
   ]
 }

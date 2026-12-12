@@ -13,7 +13,7 @@
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalOptions>%(AdditionalOptions) /bigobj /utf-8</AdditionalOptions>
-      <DisableSpecificWarnings>4996;4703;4456;4458;4457;4800;4244;4100;4189</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4996;4702;4703;4456;4458;4457;4800;4244;4100;4189</DisableSpecificWarnings>
       <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>

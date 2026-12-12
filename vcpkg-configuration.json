@@ -3,8 +3,8 @@
     "default-registry": {
         "kind": "git",
         "repository": "https://github.com/Microsoft/vcpkg",
-        "reference": "2025.06.13",
-        "baseline": "ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0"
+        "reference": "2026.10.16",
+        "baseline": "9eec002df1cd109f8f104cd966a763daf9751489"
     },
     "registries": [
         {
@@ -14,7 +14,7 @@
                 "opencl-headers",
                 "opencl"
             ],
-            "baseline": "7a2f5e6bc2171d5f9399e77ce256d6cbcb6f17bb"
+            "baseline": "fbb10d740fc61edaa601e41f9b11a29029ef68fc"
         }
     ]
 }
