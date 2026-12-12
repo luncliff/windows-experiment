@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- C++/WinRT, WinUI 3 -->
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageVersion Include="Microsoft.Windows.CppWinRT" Version="3.1.261203.4" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <!-- DirectX -->
+    <PackageVersion Include="Microsoft.Direct3D.D3D12" Version="1.621.0" />
+    <PackageVersion Include="WinPixEventRuntime" Version="1.0.240308001" />
+    <!-- UI automation tests -->
+    <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="MSTest" Version="4.5.3" />
+  </ItemGroup>
+</Project>
