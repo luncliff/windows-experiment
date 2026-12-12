@@ -19,6 +19,7 @@ if (-not (Test-Path $recipe)) { throw "Build $Project first: $recipe not found" 
 $layout = $xml.SelectSingleNode("//*[local-name()='LayoutDir']").InnerText
 $files = $xml.SelectNodes("//*[local-name()='AppXManifest' or local-name()='AppxPackagedFile']")
 
+Get-Process -Name $Project -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$layout\*" } | Stop-Process -Force
 Remove-Item $layout -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($f in $files) {
     $src = [uri]::UnescapeDataString($f.GetAttribute('Include'))

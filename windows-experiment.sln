@@ -19,6 +19,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Shared1", "Shared1\Shared1.
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Shared2", "Shared2\Shared2.vcxproj", "{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UITests", "UITests\UITests.csproj", "{B558C065-065A-4AA9-84A3-55F93FDD29D3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|ARM64 = Debug|ARM64
@@ -63,6 +65,14 @@ Global
 		{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}.Release|ARM64.Build.0 = Release|ARM64
 		{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}.Release|x64.ActiveCfg = Release|x64
 		{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}.Release|x64.Build.0 = Release|x64
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|x64.Build.0 = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|ARM64.Build.0 = Release|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|x64.ActiveCfg = Release|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
