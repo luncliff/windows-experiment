@@ -45,9 +45,11 @@ public abstract class AppFixture
             },
         };
         using var ps = Process.Start(psi)!;
+        // Drain stderr concurrently: a full stderr pipe would block the script while we wait on stdout.
+        var stderrTask = ps.StandardError.ReadToEndAsync();
         var stdout = ps.StandardOutput.ReadToEnd();
-        var stderr = ps.StandardError.ReadToEnd();
         ps.WaitForExit();
+        var stderr = stderrTask.Result;
         Assert.AreEqual(0, ps.ExitCode, $"register-app.ps1 failed: {stderr}");
 
         var family = stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Last();

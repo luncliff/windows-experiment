@@ -51,9 +51,9 @@ jobs:
             -Version $Version
         shell: pwsh
 
-      - name: "Run publish.ps1" # NuGet packages are restored by MSBuild (-restore)
+      - name: "Run publish.ps1" # NuGet packages are restored by MSBuild (-restore). Set the CODESIGN_THUMBPRINT repository variable to sign the bundle.
         run: |
-          ./scripts/publish.ps1 -OutDir "${{ github.workspace }}/outputs"
+          ./scripts/publish.ps1 -OutDir "${{ github.workspace }}/outputs" -CertificateThumbprint "${{ vars.CODESIGN_THUMBPRINT }}"
           Get-ChildItem "${{ github.workspace }}/outputs"
         shell: pwsh
 

@@ -78,7 +78,7 @@ dotnet test UITests/UITests.csproj
 
 ### Deploy
 
-[publish.ps1](./scripts/publish.ps1) builds the `.msixbundle` of App1. It is unsigned unless `-CertificateThumbprint` is given. See the [deploy workflow](./.github/workflows/deploy.yml).
+[publish.ps1](./scripts/publish.ps1) builds the `.msixbundle` of App1. It is unsigned unless `-CertificateThumbprint` is given. The [deploy workflow](./.github/workflows/deploy.yml) passes the `CODESIGN_THUMBPRINT` repository variable, so set it to sign the bundle on the `CodeSign` runner.
 
 ```ps1
 ./scripts/publish.ps1 -OutDir "$(Get-Location)/outputs" -Configuration Release
