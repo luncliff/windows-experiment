@@ -124,7 +124,7 @@ Could not install package 'CommunityToolkit.WinUI.Controls.Primitives 8.2.250402
 - https://github.com/CommunityToolkit/Windows
 
 #### Diagnostics & Logging
-- [Logging decision notes](./logging-survey.md)
+- [Logging decision notes](./docs/logging-survey.md)
 - [.NET logging overview](https://learn.microsoft.com/en-us/dotnet/core/extensions/logging/overview) · [custom logging provider](https://learn.microsoft.com/en-us/dotnet/core/extensions/logging/custom-provider)
 - LoggingChannel: https://learn.microsoft.com/en-us/uwp/api/windows.foundation.diagnostics.loggingchannel
 - LoggingSession: https://learn.microsoft.com/en-us/uwp/api/windows.foundation.diagnostics.loggingsession
