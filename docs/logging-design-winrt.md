@@ -10,9 +10,10 @@
 - **Event source:** one Windows 10-style [LoggingChannel](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.diagnostics.loggingchannel) per module. Unique name per module.
 - **Call style:** `LogMessage` for text. `LogEvent` with [LoggingFields](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.diagnostics.loggingfields) for important events. Event name as stable ID, like .NET `EventId`.
 - **Durable output:** one [FileLoggingSession](https://learn.microsoft.com/en-us/uwp/api/windows.foundation.diagnostics.fileloggingsession) in App1. ETL files in app data.
+- **Registration:** App1 adds each module's channel object to its session with `AddLoggingChannel`. Shared1 channel via a C++ accessor (static lib). Shared2 channel via a static WinRT property in its IDL. Unregistered channels are not captured (probe). Details: section 3.1.
 - **Text and stdout:** not in the app. Conversion after the run with built-in [tracerpt](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracerpt_1).
 - **Debugger line:** optional, Debug builds only. `OutputDebugStringW` (C#: `Debug.WriteLine`).
-- **Own code:** one accessor per module, one optional format helper, session start in `App::OnLaunched`. About 30 lines.
+- **Own code:** one accessor per module, one optional format helper, one Shared2 IDL property, session start and registration in `wWinMain`. About 40 lines.
 - **Removed:** spdlog, fmt, `NullLoggingChannel`, `StreamLoggingChannel`.
 
 ```mermaid
@@ -24,11 +25,15 @@ flowchart LR
     end
     subgraph Shared2 [Shared2.dll]
         D[DeviceResources] --> CD[LoggingChannel WinExp.Shared2]
+        ML[static ModuleLog.Channel] --> CD
     end
+    FS -.->|AddLoggingChannel app_log| CA
+    FS -.->|AddLoggingChannel shared1_log| CS
+    FS -.->|AddLoggingChannel ModuleLog::Channel| ML
     CA --> ETW((ETW))
     CS --> ETW
     CD --> ETW
-    ETW --> FS
+    ETW -->|registered channels only| FS
     FS --> ETL[(app data Logs/*.etl)]
     ETW -.->|optional| WPR[WPR / xperf: out-of-process capture]
     ETL --> TR[tracerpt: XML, CSV]
@@ -50,14 +55,75 @@ flowchart LR
 - `Get-WinEvent -Path probe.etl`: **fails** ("not supported by this version of Windows"). `tracerpt` is the built-in reader.
 - `FileLoggingSession` unpackaged: **fails**, `InvalidOperationException` `0x80073D54` (`APPMODEL_ERROR_NO_PACKAGE`). Needs package identity. App1 has it. UITests and UnitTestApp1 host: check.
 - Two channels with the **same name**: same `Id`, both `Enabled`. Only the first channel's events recorded. Rule: unique name per module.
+- Registration probe (second run, `LoggingSession`, `SaveToFileAsync`, `tracerpt`):
+  - Channel passed to `AddLoggingChannel`: events in ETL.
+  - Channel not passed to `AddLoggingChannel`: `Enabled` false. Events **not** in ETL.
+  - Same-name proxy: proxy `Probe.Shared2` added first, owner `Probe.Shared2` created later. Owner `Enabled` true, same `Id`. Owner events **not** in ETL.
+  - Conclusion: the session must receive the owner's channel object. A look-alike channel in App1 does not work.
 
 ## 3. Module and type design
 
 - One accessor per module. Function-local static. Thread-safe init. `LoggingChannel` is agile.
 - Names: `WinExp.App1`, `WinExp.Shared1`, `WinExp.Shared2`. Capture tools list each provider: `*WinExp.App1` form (leading `*` = TraceLogging name).
 - ETW provider ID: hash of the name. Same ID in C++ and C# for the same name. Needed by tools that want GUIDs (`logman`).
-- Shared2 owns its channel. No logger object across the DLL boundary. No interop contract change.
+- Shared2 owns its channel. No C++ logger object across the DLL boundary. Only the WinRT `LoggingChannel` crosses, through one static IDL property (section 3.1). Small IDL contract change.
 - Shared1 owns its channel. Linked into App1 and UnitTestApp1. Same name in both processes: fine (per process).
+
+### 3.1 Channel registration
+
+- Rule: the process that owns the session adds every channel object it wants captured. No automatic discovery.
+- App1 channel: `app_log()`. Same module. Direct call.
+- Shared1 channel: `shared1_log()`. Static lib linked into App1. Same object in the process. Direct call.
+- Shared2 channel: `Shared2::ModuleLog::Channel()`. Static WinRT property. Returns the function-local static channel inside Shared2.dll. Loaded through the normal activation path, like `DeviceResources`.
+- C# callers of Shared2 (if any): same property, `Shared2.ModuleLog.Channel`.
+- UnitTestApp1: own session on need. Adds `shared1_log()` only.
+- Timing: register once, before the first log call worth keeping. Events before `AddLoggingChannel` are lost (`Enabled` false).
+  - Session start in `wWinMain` after `init_apartment`, before `Application::Start`. Captures the module-path message too.
+  - `FileLoggingSession` outside XAML start-up in packaged App1: **unverified**. Fallback: `App::OnLaunched`, accept loss of earlier messages.
+- Shutdown: `CloseAndSaveToFileAsync` on exit. Channels need no removal.
+
+Rejected registration paths:
+- Same-name proxy channel in App1: owner events lost (probe, section 2).
+- Session object passed into Shared2 (`Attach(session)`): reversed dependency. Two session types (`LoggingSession`, `FileLoggingSession`) without a shared add interface in the projection.
+- Shared2 creating its own session: second ETL set, extra cleanup, max 4 sessions per app.
+
+```idl
+// Shared2/DeviceResources.idl (addition, illustrative)
+namespace Shared2 {
+static runtimeclass ModuleLog {
+    static Windows.Foundation.Diagnostics.LoggingChannel Channel{ get; };
+}
+}
+```
+
+```cpp
+// App1 wWinMain, after init_apartment (illustrative)
+using namespace winrt::Windows::Foundation::Diagnostics;
+FileLoggingSession session{L"App1"};
+session.AddLoggingChannel(winexp::app_log(), LoggingLevel::Verbose);
+session.AddLoggingChannel(winexp::shared1_log(), LoggingLevel::Verbose);
+session.AddLoggingChannel(winrt::Shared2::ModuleLog::Channel(), LoggingLevel::Verbose);
+```
+
+```mermaid
+sequenceDiagram
+    participant M as App1 wWinMain
+    participant S as FileLoggingSession
+    participant A as app_log (App1)
+    participant B as shared1_log (Shared1.lib)
+    participant C as ModuleLog.Channel (Shared2.dll)
+    M->>S: create "App1"
+    M->>A: get channel
+    M->>S: AddLoggingChannel(app channel)
+    M->>B: get channel
+    M->>S: AddLoggingChannel(shared1 channel)
+    M->>C: activate factory, get static channel
+    C-->>M: LoggingChannel WinExp.Shared2
+    M->>S: AddLoggingChannel(shared2 channel)
+    Note over A,C: Enabled true from here
+    M->>M: Application::Start
+    M->>S: CloseAndSaveToFileAsync on exit
+```
 
 ```mermaid
 classDiagram
@@ -101,16 +167,16 @@ classDiagram
         +shared1_log() LoggingChannel
         +log_format(channel, level, fmt, args)
     }
-    class Shared2Log {
-        <<Shared2, own code>>
-        +shared2_log() LoggingChannel
+    class ModuleLog {
+        <<Shared2, static runtimeclass>>
+        +Channel() LoggingChannel
     }
     App1Log --> LoggingChannel
     Shared1Log --> LoggingChannel
-    Shared2Log --> LoggingChannel
+    ModuleLog --> LoggingChannel
     LoggingChannel ..> LoggingFields : uses
     LoggingChannel --> LoggingActivity : StartActivity
-    FileLoggingSession o-- LoggingChannel : listens
+    FileLoggingSession o-- LoggingChannel : AddLoggingChannel
 ```
 
 Shape (illustrative, not final code):
@@ -153,7 +219,7 @@ if (log.IsEnabled(LoggingLevel.Information))
 
 | Route | Mechanism | Owner | Format | Notes |
 |---|---|---|---|---|
-| App durable log | `FileLoggingSession` | App1 `OnLaunched` | ETL | rollover at 256 KB; `LogFileGenerated` event; app-side cleanup |
+| App durable log | `FileLoggingSession` | App1 `wWinMain` (fallback `OnLaunched`) | ETL | rollover at 256 KB; `LogFileGenerated` event; app-side cleanup |
 | Crash snapshot | `LoggingSession` + `SaveToFileAsync` | App1 | ETL | later, only on need; async in a crash handler is fragile |
 | Debugger | `OutputDebugStringW` in `log_format` | Debug builds | text | optional; locale conversion loss possible |
 | Out-of-process capture | WPR profile or `xperf -on *WinExp.App1` | developer, CI | ETL | session start may need admin or Performance Log Users (**unverified**) |
@@ -228,12 +294,15 @@ sequenceDiagram
 - Not visible in Visual Studio Output window without the optional debugger line.
 - File rollover at 256 KB. Files possibly overwritten by later sessions. Cleanup by the app.
 - Duplicate channel names lose events (probe). Naming rule enforced by review.
+- `Enabled` true is not proof of capture: a same-name owner reports true and still loses events (probe).
+- Unregistered channels are silent in the app's ETL. New module: add its channel to the session list in `wWinMain`.
+- Out-of-process capture (WPR, `logman`) enables providers by name or ID. No in-app registration needed for that route.
 
 ## 9. Compared with C and plog
 
 | | W. Windows-native | C. In-house logger | P. plog |
 |---|---|---|---|
-| Own code | about 30 lines | about 80 lines | setup only |
+| Own code | about 40 lines | about 80 lines | setup only |
 | Dependencies | none (OS) | none | header-only port |
 | Text file in app | no, ETL | yes | yes |
 | stdout | after run, `tracerpt` | only with handle | only with handle |
@@ -266,9 +335,9 @@ flowchart TD
 
 ## 11. Migration (after approval)
 
-1. `Log.h`, `Log.cpp` in Shared1: `shared1_log`, `log_format`. `app_log` in App1. `shared2_log` in Shared2.
-2. `FileLoggingSession` start in `App::OnLaunched`. Close on exit.
-3. Replacement of the 14 `spdlog::` calls and the `App1/pch.cpp` setup. Shared2 `OutputDebugStringW` calls to `shared2_log`.
+1. `Log.h`, `Log.cpp` in Shared1: `shared1_log`, `log_format`. `app_log` in App1. `ModuleLog` static runtimeclass in Shared2 IDL, backed by a function-local static channel.
+2. `FileLoggingSession` start in `wWinMain` after `init_apartment`. `AddLoggingChannel` for `app_log`, `shared1_log`, `Shared2::ModuleLog::Channel`. Close on exit. Fallback: `App::OnLaunched`.
+3. Replacement of the 14 `spdlog::` calls and the `App1/pch.cpp` setup. Shared2 `OutputDebugStringW` calls to its own channel.
 4. Removal of `spdlog` from [vcpkg.json](../vcpkg.json) and `SPDLOG_USE_STD_FORMAT`. Check: no `spdlogd.dll`, `fmtd.dll` in `AppX`.
 5. Deletion of `NullLoggingChannel`, `StreamLoggingChannel` from [Shared1/pch.h](../Shared1/pch.h). Update of [developer-concerns.md](../developer-concerns.md) and [TODO.md](../TODO.md).
 6. UITests capture script (WPR or `logman` plus `tracerpt`) when the first log-based UI test exists.
@@ -289,6 +358,9 @@ flowchart TD
 | `Get-WinEvent` cannot read the saved ETL | probe |
 | `FileLoggingSession` needs package identity | probe, `0x80073D54` |
 | Duplicate channel names lose events | probe |
+| Unregistered channel not captured; same-name proxy does not capture owner | registration probe plus `tracerpt` |
+| `ModuleLog` static property activation from App1 | design only; not built |
+| `FileLoggingSession` started in `wWinMain` before `Application::Start` | **unverified** |
 | Same calls work in C++/WinRT | API docs; not built in this repo |
 | `FileLoggingSession` inside packaged App1 | **unverified** |
 | WPR/`logman` capture without admin | **unverified** |
