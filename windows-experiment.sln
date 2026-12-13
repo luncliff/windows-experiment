@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.6.33829.357
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{C7167F0D-BC9F-4E6E-AFE1-012C56B48DB5}") = "App1Package", "App1Package\App1Package.wapproj", "{2314B938-F9A0-45FB-BB8A-112639A1D7BF}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "App1", "App1\App1.vcxproj", "{3216B7C5-E762-4E17-86B7-C0E8238EEE3C}"
 	ProjectSection(ProjectDependencies) = postProject
 		{A1B2C3D4-E5F6-7890-ABCD-123456789ABC} = {A1B2C3D4-E5F6-7890-ABCD-123456789ABC}
@@ -21,6 +19,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Shared1", "Shared1\Shared1.
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Shared2", "Shared2\Shared2.vcxproj", "{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UITests", "UITests\UITests.csproj", "{B558C065-065A-4AA9-84A3-55F93FDD29D3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|ARM64 = Debug|ARM64
@@ -29,18 +29,6 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Debug|ARM64.ActiveCfg = Debug|ARM64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Debug|ARM64.Build.0 = Debug|ARM64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Debug|ARM64.Deploy.0 = Debug|ARM64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Debug|x64.ActiveCfg = Debug|x64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Debug|x64.Build.0 = Debug|x64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Debug|x64.Deploy.0 = Debug|x64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Release|ARM64.ActiveCfg = Release|ARM64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Release|ARM64.Build.0 = Release|ARM64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Release|ARM64.Deploy.0 = Release|ARM64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Release|x64.ActiveCfg = Release|x64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Release|x64.Build.0 = Release|x64
-		{2314B938-F9A0-45FB-BB8A-112639A1D7BF}.Release|x64.Deploy.0 = Release|x64
 		{3216B7C5-E762-4E17-86B7-C0E8238EEE3C}.Debug|ARM64.ActiveCfg = Debug|ARM64
 		{3216B7C5-E762-4E17-86B7-C0E8238EEE3C}.Debug|ARM64.Build.0 = Debug|ARM64
 		{3216B7C5-E762-4E17-86B7-C0E8238EEE3C}.Debug|x64.ActiveCfg = Debug|x64
@@ -77,6 +65,14 @@ Global
 		{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}.Release|ARM64.Build.0 = Release|ARM64
 		{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}.Release|x64.ActiveCfg = Release|x64
 		{B2C3D4E5-F6A7-8901-BCDE-234567890DEF}.Release|x64.Build.0 = Release|x64
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Debug|x64.Build.0 = Debug|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|ARM64.Build.0 = Release|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|x64.ActiveCfg = Release|Any CPU
+		{B558C065-065A-4AA9-84A3-55F93FDD29D3}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

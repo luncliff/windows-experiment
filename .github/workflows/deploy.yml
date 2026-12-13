@@ -30,7 +30,7 @@ jobs:
       - uses: lukka/run-vcpkg@v11.5
         with:
           vcpkgDirectory: "C:/vcpkg"
-          vcpkgGitCommitId: "ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0" # 2025.06.13
+          vcpkgGitCommitId: "9eec002df1cd109f8f104cd966a763daf9751489" # 2026.10.16
           vcpkgJsonGlob: "**/vcpkg.json"
           runVcpkgInstall: true
         env:
@@ -41,31 +41,19 @@ jobs:
         run: vcpkg integrate install
         shell: pwsh
 
-      - name: "Run NuGet Restore"
-        run: |
-          nuget restore windows-experiment.sln
-        shell: pwsh
-
       - name: "Run appxmanifest.ps1"
         id: appxmanifest
         run: |
           $Version = $(./scripts/headver.ps1 -Build ${{ github.run_number }})
           Write-Output "version=$Version" >> $env:GITHUB_ENV
           ./scripts/update-appxmanifest.ps1 `
-            -ManifestPath "./App1Package/App1Package.appxmanifest" `
+            -ManifestPath "./App1/Package.appxmanifest" `
             -Version $Version
         shell: pwsh
 
-      - name: "Run publish.ps1"
+      - name: "Run publish.ps1" # NuGet packages are restored by MSBuild (-restore). Set the CODESIGN_THUMBPRINT repository variable to sign the bundle.
         run: |
-          MSBuild windows-experiment.sln `
-            /p:Platform=x64 `
-            /p:AppxBundlePlatforms=x64 `
-            /p:Configuration=Debug `
-            /p:UapAppxPackageBuildMode=SideloadOnly `
-            /p:AppxPackageDir="${{ github.workspace }}/outputs" `
-            /p:GenerateAppxPackageOnBuild=true
-          Write-Output "${{ steps.appxmanifest.outputs.version }}"
+          ./scripts/publish.ps1 -OutDir "${{ github.workspace }}/outputs" -CertificateThumbprint "${{ vars.CODESIGN_THUMBPRINT }}"
           Get-ChildItem "${{ github.workspace }}/outputs"
         shell: pwsh
 
@@ -73,7 +61,7 @@ jobs:
         with:
           name: outputs
           path: |
-            outputs/Package_0.2527*/*.ps1
-            outputs/Package_0.2527*/*.appxsym
-            outputs/Package_0.2527*/*.msixbundle
+            outputs/App1_*/*.ps1
+            outputs/App1_*/*.appxsym
+            outputs/App1_*/*.msixbundle
           if-no-files-found: error

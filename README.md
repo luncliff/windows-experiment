@@ -17,64 +17,71 @@ Check current [concerns](./developer-concerns.md) and upcoming [work items](./TO
 
 ### Setup
 
-- https://github.com/microsoft/vcpkg
+Tools (also see [.vsconfig](./.vsconfig): `Visual Studio > Tools > Get Tools and Features > Import configuration`)
+
+- Visual Studio 2026 (v18): Desktop development with C++ (MSVC v145, Windows SDK 10.0.26100) and WinUI application development
+- [vcpkg](https://github.com/microsoft/vcpkg) 2026.10.16 or later. The manifest baseline is pinned in [vcpkg-configuration.json](./vcpkg-configuration.json)
+- .NET SDK 10 or later (for [UITests](./UITests/UITests.csproj))
+- Developer Mode on, to register the packaged apps for the tests
 
 ```ps1
 vcpkg integrate install
 ```
 
-We have to restore packages in [packages.config](./packages.config).
-The NuGet artifacts will be located in [packages folder](./packages/).
-
-```ps1
-# nuget restore windows-experiment.sln
-nuget restore packages.config -SolutionDirectory .
-```
+NuGet packages (Windows App SDK, C++/WinRT, ...) are `PackageReference`s. Their versions are managed in [Directory.Packages.props](./Directory.Packages.props) and restored by `MSBuild -restore`.
+The Windows App Runtime framework must be installed to run the apps. Visual Studio does it when deploying. Otherwise, run [install-runtime.ps1](./scripts/install-runtime.ps1) after a restore.
 
 ### Build
 
 Build the solution file
 
 - [Shared1](./Shared1/Shared1.vcxproj) implements some Models and ViewModels
-- [App1](./App1/App1.vcxproj) implements the application
-- [App1Package](./App1Package/App1Package.vcxproj) is a Windows Application Packaging project for this repository
+- [Shared2](./Shared2/Shared2.vcxproj) implements DirectX 12 device resources (DLL)
+- [App1](./App1/App1.vcxproj) implements the application. It is a [single-project MSIX](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/single-project-msix) ([Package.appxmanifest](./App1/Package.appxmanifest))
+- [UnitTestApp1](./UnitTestApp1/UnitTestApp1.vcxproj) and [UITests](./UITests/UITests.csproj) are the tests
 
 ```ps1
 # Full build of the projects
-MSBuild windows-experiment.sln /p:platform="x64" /p:configuration="Debug" /p:VcpkgEnableManifest=true /Verbosity:Detailed
+MSBuild windows-experiment.sln -restore /p:Platform=x64 /p:Configuration=Debug
 ```
 
-### :construction: Test
+### Test
 
-Need a vstest.console.exe CLI command to run tests on WinUI 3 project.
-Our test project is [UnitTestApp1](./UnitTestApp1/UnitTestApp1.vcxproj).
+#### Unit tests
+
+Our test project is [UnitTestApp1](./UnitTestApp1/UnitTestApp1.vcxproj), a C++/WinRT test app using CppUnitTestFramework.
 
 - [Test apps built with the Windows App SDK and WinUI](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/testing/)
   - [Unit tests for Windows UI Library (WinUI) apps in Visual Studio](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/testing/create-winui-unit-test-project)
-- [Microsoft.VisualStudio.TestTools.CppUnitTestFramework API reference](https://learn.microsoft.com/en-us/visualstudio/test/microsoft-visualstudio-testtools-cppunittestframework-api-reference?view=vs-2022)
-- [VSTest.Console.exe command-line options](https://learn.microsoft.com/en-us/visualstudio/test/vstest-console-options?view=vs-2022#uwp-example) for UWP example
+- [Microsoft.VisualStudio.TestTools.CppUnitTestFramework API reference](https://learn.microsoft.com/en-us/visualstudio/test/microsoft-visualstudio-testtools-cppunittestframework-api-reference)
+- [VSTest.Console.exe command-line options](https://learn.microsoft.com/en-us/visualstudio/test/vstest-console-options#uwp-example) for UWP example
 
 ```ps1
-# Full build of the projects
-MSBuild windows-experiment.sln /t:UnitTestApp1 /p:platform="x64" /p:configuration="Debug" /p:VcpkgEnableManifest=true /Verbosity:Minimal
-
-# After full build, Run tests with /framework option and appxrecipe file
+# After the build, run tests with /framework option and appxrecipe file
 Push-Location x64/Debug/UnitTestApp1
     vstest.console.exe /framework:frameworkuap10 UnitTestApp1.build.appxrecipe
 Pop-Location
 ```
 
-### :construction: Deploy
+#### UI tests
 
-The project creates MSIX bundle using the Visual Studio UI(`publish`).
-
-- https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/single-project-msix
-
-The following command will be tested with codesigning later.
-The snippet just show that we will use App1Package project. Not a correct command to create MSIX bundle.
+[UITests](./UITests/UITests.csproj) uses [FlaUI](https://github.com/FlaUI/FlaUI) (UIA3) with MSTest. It registers the built App1 with [register-app.ps1](./scripts/register-app.ps1), launches it and drives the navigation, Test1 page and Settings page.
+It needs an interactive desktop session. The XAML `x:Name` is exposed as the UIA AutomationId.
 
 ```ps1
-# MSBuild windows-experiment.sln /t:App1Package /p:platform="x64" /p:configuration="Debug" /Verbosity:Minimal
+MSBuild windows-experiment.sln -restore /p:Platform=x64 /p:Configuration=Debug
+dotnet test UITests/UITests.csproj
+```
+
+- `APP1_CONFIGURATION`: Debug (default) or Release. Which build to register
+- `APP1_AUMID`: skip the registration and launch this already registered app user model id
+
+### Deploy
+
+[publish.ps1](./scripts/publish.ps1) builds the `.msixbundle` of App1. It is unsigned unless `-CertificateThumbprint` is given. The [deploy workflow](./.github/workflows/deploy.yml) passes the `CODESIGN_THUMBPRINT` repository variable, so set it to sign the bundle on the `CodeSign` runner.
+
+```ps1
+./scripts/publish.ps1 -OutDir "$(Get-Location)/outputs" -Configuration Release
 ```
 
 ## References
@@ -82,6 +89,14 @@ The snippet just show that we will use App1Package project. Not a correct comman
 - https://github.com/PacktPublishing/Modernizing-Your-Windows-Applications-with-the-Windows-Apps-SDK-and-WinUI
 - https://github.com/microsoft/WindowsAppSDK-Samples
 - [Create your first WinUI 3 (Windows App SDK) project](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/create-your-first-winui3-app)
+- [Single-project MSIX packaging](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/single-project-msix)
+- [Windows App SDK release notes](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-channels)
+- [vcpkg releases](https://github.com/microsoft/vcpkg/releases) and [luncliff/vcpkg-registry](https://github.com/luncliff/vcpkg-registry)
+- [GitHub-hosted runner images](https://github.com/actions/runner-images) (`windows-latest` is Windows Server 2025 with Visual Studio 2026)
+- UI Automation tests
+  - https://github.com/FlaUI/FlaUI
+  - [UI Automation overview](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-uiautomationoverview)
+  - [AutomationProperties.AutomationId](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.automation.automationproperties.automationid)
 
 ### Additional (Design & Implementation)
 

@@ -23,3 +23,15 @@ updates:
       - "dependencies"
     commit-message:
       prefix: "[skip ci] "
+
+  # PackageReference items (Directory.Packages.props, C++ and C# projects)
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    assignees:
+      - "luncliff"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "[skip ci] "

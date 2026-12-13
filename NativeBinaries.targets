@@ -1,0 +1,13 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- vcpkg installs during the build, so the DLLs must be globbed inside a target to be packaged -->
+  <Target Name="IncludeNativeBinaries" BeforeTargets="AssignTargetPaths" DependsOnTargets="VcpkgInstallManifestDependencies">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)Shared2\Shared2.vcxproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);Platform=$(Platform)">
+      <Output TaskParameter="TargetOutputs" ItemName="_Shared2Dll" />
+    </MSBuild>
+    <ItemGroup>
+      <Content Include="@(_Shared2Dll)" CopyToOutputDirectory="PreserveNewest" />
+      <Content Include="$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\*.dll" Condition="'$(Configuration)'=='Release'" CopyToOutputDirectory="PreserveNewest" />
+      <Content Include="$(VcpkgInstalledDir)$(VcpkgTriplet)\debug\bin\*.dll" Condition="'$(Configuration)'=='Debug'" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

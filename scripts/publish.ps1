@@ -1,22 +1,33 @@
 <#
 .SYNOPSIS
-    Run MSBuild to gerenate .msixbundle
+    Run MSBuild to generate the .msixbundle of the single-project MSIX (App1)
+    The package is unsigned unless -CertificateThumbprint is given.
 
 .EXAMPLE
-    PS> publish.ps1 -WapProjectPath '.\App1\App1.wapproj' -OutDir "$(Get-Location)/outputs"
+    PS> publish.ps1 -OutDir "$(Get-Location)/outputs"
 #>
 param
 (
     [Parameter(Mandatory = $true)][String]$OutDir,
     [String]$Configuration = "Debug",
-    [Parameter(Mandatory = $true)][String]$WapProjectPath
+    [String]$ProjectPath = "$PSScriptRoot/../App1/App1.vcxproj",
+    [String]$CertificateThumbprint
 )
 
-MSBuild $WapProjectPath `
-    /nologo /nodeReuse:true `
-    /p:platform="x64" /p:configuration="$Configuration" `
-    /p:AppxBundle=Always `
-    /p:UapAppxPackageBuildMode=Sideload `
-    /p:AppxBundlePlatforms="x64" `
-    /p:AppxPackageDir="$OutDir" `
-    /p:OutDir="$OutDir"
+$msbuildArgs = @(
+    (Resolve-Path $ProjectPath).Path, "-restore", "-nologo", "-nodeReuse:true",
+    "-p:Platform=x64", "-p:Configuration=$Configuration",
+    "-p:GenerateAppxPackageOnBuild=true",
+    "-p:AppxBundle=Always",
+    "-p:UapAppxPackageBuildMode=SideloadOnly",
+    "-p:AppxBundlePlatforms=x64",
+    "-p:AppxPackageDir=$OutDir\"
+)
+if ($CertificateThumbprint) {
+    $msbuildArgs += "-p:AppxPackageSigningEnabled=true", "-p:PackageCertificateThumbprint=$CertificateThumbprint"
+} else {
+    $msbuildArgs += "-p:AppxPackageSigningEnabled=false"
+}
+
+& MSBuild @msbuildArgs
+exit $LASTEXITCODE
