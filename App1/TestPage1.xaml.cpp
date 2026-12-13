@@ -6,6 +6,7 @@
 #endif
 #include <cmath>
 #include <limits>
+#include <pix3.h>
 #include <spdlog/spdlog.h>
 
 namespace winrt::App1::implementation {
@@ -31,6 +32,7 @@ void TestPage1::report_graphics_error(hresult_error const& error, wchar_t const*
 void TestPage1::start_graphics() {
     if (!active || resources || graphicsFailed)
         return;
+    PIXSetMarker(PIX_COLOR_INDEX(8), L"App1 start graphics");
     try {
         resources = Shared2::DeviceResources{};
         native = resources.as<::Shared2::Interop::IDeviceResourcesNative>();
@@ -45,6 +47,7 @@ void TestPage1::start_graphics() {
 }
 
 void TestPage1::stop_graphics() {
+    PIXSetMarker(PIX_COLOR_INDEX(8), L"App1 stop graphics");
     timer0.Stop();
     deviceLostRevoker.revoke();
     deviceRestoredRevoker.revoke();
@@ -64,6 +67,7 @@ void TestPage1::stop_graphics() {
 }
 
 void TestPage1::resize_panel() {
+    PIXScopedEvent(PIX_COLOR_INDEX(7), L"App1 resize panel");
     auto panel = SwapChainPanel0();
     const auto width = panel.ActualWidth(), height = panel.ActualHeight();
     if (!std::isfinite(width) || !std::isfinite(height) || width < 0 || height < 0)
@@ -181,6 +185,7 @@ void TestPage1::on_test_button_click(IInspectable const&, RoutedEventArgs const&
 void TestPage1::on_timer_tick(IInspectable const&, IInspectable const&) {
     if (!resources || graphicsFailed)
         return;
+    PIXScopedEvent(PIX_COLOR_INDEX(5), L"App1 render frame %llu", frameCount + 1);
     try {
         if (!resources.Prepare())
             return;
@@ -189,6 +194,7 @@ void TestPage1::on_timer_tick(IInspectable const&, IInspectable const&) {
             D3D12_CPU_DESCRIPTOR_HANDLE target{};
             check_hresult(native->GetFrame(commands.put(), &target));
             const float color[]{0.0f, 0.2f, 0.4f, 1.0f};
+            PIXScopedEvent(commands.get(), PIX_COLOR_INDEX(6), L"App1 clear");
             commands->ClearRenderTargetView(target, color, 0, nullptr);
         }
         if (resources.Present()) {

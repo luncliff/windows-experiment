@@ -159,6 +159,7 @@ void DeviceResources::Resize(Size const& size) {
         throw hresult_error(E_NOT_VALID_STATE, L"Cannot resize while a frame is being recorded.");
     if (size == m_outputSize)
         return;
+    PIXScopedEvent(PIX_COLOR_INDEX(3), L"Shared2 resize %d x %d", size.Width, size.Height);
     m_outputSize = {};
     try {
         CreateWindowSizeDependentResources(size);
@@ -244,6 +245,7 @@ bool DeviceResources::Prepare() {
         auto allocator = m_commandAllocators[m_backBufferIndex].get();
         check_hresult(allocator->Reset());
         check_hresult(m_commandList->Reset(allocator, nullptr));
+        PIXBeginEvent(m_commandList.get(), PIX_COLOR_INDEX(1), L"Shared2 frame (buffer %u)", m_backBufferIndex);
         D3D12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(
             m_renderTargets[m_backBufferIndex].get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
         m_commandList->ResourceBarrier(1, &barrier);
@@ -262,10 +264,11 @@ bool DeviceResources::Present() {
         throw hresult_error(E_NOT_VALID_STATE, L"Prepare a frame before presenting.");
     try {
         check_hresult(m_d3dDevice->GetDeviceRemovedReason());
-        PIXScopedEvent(m_commandQueue.get(), PIX_COLOR_DEFAULT, L"Present");
+        PIXScopedEvent(m_commandQueue.get(), PIX_COLOR_INDEX(2), L"Shared2 present");
         D3D12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(
             m_renderTargets[m_backBufferIndex].get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
         m_commandList->ResourceBarrier(1, &barrier);
+        PIXEndEvent(m_commandList.get());
         check_hresult(m_commandList->Close());
         m_frameOpen = false;
         ID3D12CommandList* lists[]{m_commandList.get()};
@@ -288,6 +291,7 @@ bool DeviceResources::Present() {
 bool DeviceResources::RecoverDevice(hresult_error const& error) {
     if (error.code() != DXGI_ERROR_DEVICE_REMOVED && error.code() != DXGI_ERROR_DEVICE_RESET)
         return false;
+    PIXSetMarker(PIX_COLOR(255, 0, 0), L"Shared2 device lost 0x%08X", static_cast<uint32_t>(error.code()));
     OutputDebugStringW(std::format(L"DeviceResources: device lost HRESULT 0x{:08X}, removed reason 0x{:08X}\n",
                                    static_cast<uint32_t>(error.code()),
                                    static_cast<uint32_t>(m_d3dDevice->GetDeviceRemovedReason()))
@@ -301,6 +305,7 @@ void DeviceResources::RecreateDevice() {
         throw hresult_error(E_NOT_VALID_STATE, L"Device recovery is already in progress.");
     if (m_frameOpen)
         throw hresult_error(E_NOT_VALID_STATE, L"Cannot recreate the device while a frame is being recorded.");
+    PIXScopedEvent(PIX_COLOR_INDEX(4), L"Shared2 recreate device");
     if (m_d3dDevice && m_commandQueue && m_fence && SUCCEEDED(m_d3dDevice->GetDeviceRemovedReason()))
         WaitForGpuCore();
     const auto size = m_outputSize;

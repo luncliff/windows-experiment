@@ -61,13 +61,11 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <WarningLevel>Level4</WarningLevel>
-      <AdditionalIncludeDirectories>$(GeneratedFilesDir);$(PkgWinPixEventRuntime)\Include\WinPixEventRuntime;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(GeneratedFilesDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <ModuleDefinitionFile>Shared2.def</ModuleDefinitionFile>
-      <AdditionalLibraryDirectories>$(PkgWinPixEventRuntime)\bin\$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>WinPixEventRuntime.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
@@ -100,9 +98,8 @@
     <PackageReference Include="Microsoft.Direct3D.D3D12" />
     <PackageReference Include="Microsoft.Windows.CppWinRT" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
-    <!-- Link the desktop PIX runtime, not the package's UAP build assets. -->
-    <PackageReference Include="WinPixEventRuntime" GeneratePathProperty="true" ExcludeAssets="build" />
   </ItemGroup>
+  <Import Project="..\WinPixEventRuntime.targets" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
 </Project>

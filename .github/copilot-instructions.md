@@ -5,7 +5,7 @@
 - Build and test before and after source changes. Use the [README.md](../README.md) and [analysis.yml](./workflows/analysis.yml) to confirm latest build/test steps.
 - Toolchain: Visual Studio 2026 (MSVC v145), C++23, Windows App SDK as `PackageReference` (versions in [Directory.Packages.props](../Directory.Packages.props)), vcpkg in manifest mode. App1 is a single-project MSIX (no wapproj).
 - A new native DLL that must run inside the MSIX goes through [NativeBinaries.targets](../NativeBinaries.targets) (packaged only if it is a `Content` item with `CopyToOutputDirectory`).
-- Don't reference NuGet packages whose build assets select the UAP variant of a native DLL (like WinPixEventRuntime). The `*_APP` CRT they import is not available to the desktop-hosted app.
+- Don't let NuGet build assets select the UAP variant of a native DLL. The `*_APP` CRT it imports is not available to the desktop-hosted app. WinPixEventRuntime is consumed with `ExcludeAssets="build"` through [WinPixEventRuntime.targets](../WinPixEventRuntime.targets).
 - Try web search to gather more references. If search result is not useful, request to user to provide more context or details. List the references in the README.md file's "References" section.
 
 ## Code Design and Implementation Strategies

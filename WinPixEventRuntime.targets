@@ -1,0 +1,17 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- The package's build targets select WinPixEventRuntime_UAP for TargetPlatformIdentifier=UAP projects.
+       These desktop-hosted WinUI projects need the desktop DLL; the UAP one imports the missing *_APP CRT. -->
+  <ItemGroup>
+    <PackageReference Include="WinPixEventRuntime" GeneratePathProperty="true" ExcludeAssets="build" />
+    <Content Include="$(PkgWinPixEventRuntime)\bin\$(Platform)\WinPixEventRuntime.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(PkgWinPixEventRuntime)\Include\WinPixEventRuntime;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(PkgWinPixEventRuntime)\bin\$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>WinPixEventRuntime.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>

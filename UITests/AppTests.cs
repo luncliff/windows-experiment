@@ -60,6 +60,22 @@ public sealed class AppTests : AppFixture
     }
 
     [TestMethod]
+    public void TestPage_EmitsPixEventsWhileRendering()
+    {
+        Navigate("Test1");
+        Retry.Until(() => MainWindow.FindFirstDescendant(By.ByAutomationId("GraphicsStatusText")) is { } status
+            && status.Name.StartsWith("Graphics: frame "), "Test1 did not render a frame", seconds: 15);
+        // Rendered frames went through PIX markers; they are captured when PIX attaches to this process.
+        using var app = AppProcess;
+        var pix = app.Modules.Cast<System.Diagnostics.ProcessModule>()
+            .SingleOrDefault(m => m.ModuleName.StartsWith("WinPixEventRuntime", StringComparison.OrdinalIgnoreCase));
+        Assert.IsNotNull(pix, "App1 did not load WinPixEventRuntime while rendering");
+        Assert.AreEqual("WinPixEventRuntime.dll", pix.ModuleName, "the UAP variant needs the *_APP CRT");
+        StringAssert.StartsWith(pix.FileName, Path.GetDirectoryName(app.MainModule!.FileName)!,
+            "WinPixEventRuntime.dll must be packaged next to App1.exe");
+    }
+
+    [TestMethod]
     public void Settings_CounterIncrementDecrementReset()
     {
         Navigate("SettingsItem");

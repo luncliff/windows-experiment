@@ -18,6 +18,7 @@ public abstract class AppFixture
 
     protected Window MainWindow { get; private set; } = null!;
     protected ConditionFactory By => _automation!.ConditionFactory;
+    protected Process AppProcess => Process.GetProcessById(_app!.ProcessId);
 
     [AssemblyInitialize]
     public static void RegisterApp(TestContext _)

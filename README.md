@@ -78,6 +78,12 @@ dotnet test UITests/UITests.csproj
 
 If Windows rejects registration with `0x80073CFB` after an activation-manifest change, the installed development package has the same identity and version. Deploy with a higher package version, or test a separate development identity; neither requires deleting the existing app's data.
 
+#### PIX traces
+
+Shared2 and App1 emit [WinPixEventRuntime](https://devblogs.microsoft.com/pix/winpixeventruntime/) CPU, queue and command-list markers (`App1 render frame`, `App1 clear`, `Shared2 frame`, `Shared2 present`, resizes and device loss). The NuGet package is wired through [WinPixEventRuntime.targets](./WinPixEventRuntime.targets). Markers compile only in Debug, or when `USE_PIX` is defined.
+
+The UI test run renders, resizes and navigates Test1 in a Debug App1. `TestPage_EmitsPixEventsWhileRendering` checks that the packaged desktop `WinPixEventRuntime.dll` is loaded. To view the markers, install [PIX on Windows](https://devblogs.microsoft.com/pix/download/) and, while `dotnet test` runs, use a [Timing Capture](https://devblogs.microsoft.com/pix/timing-captures/) attached to `App1.exe`. GPU markers need a [GPU capture](https://devblogs.microsoft.com/pix/taking-a-capture/) launched through PIX. The tests don't take captures, because PIX's capturer DLLs aren't in the NuGet package.
+
 ### Deploy
 
 [publish.ps1](./scripts/publish.ps1) builds the `.msixbundle` of App1. It is unsigned unless `-CertificateThumbprint` is given. The [deploy workflow](./.github/workflows/deploy.yml) passes the `CODESIGN_THUMBPRINT` repository variable, so set it to sign the bundle on the `CodeSign` runner.
@@ -129,6 +135,7 @@ Could not install package 'CommunityToolkit.WinUI.Controls.Primitives 8.2.250402
 - [SwapChainPanel composition scale changes](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.swapchainpanel.compositionscalechanged) · [D3D12 runtime device-removal testing](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12device5-removedevice)
 - [DXGI shared handles](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_2/nf-dxgi1_2-idxgiresource1-createsharedhandle) · [DXGI/Vulkan example from #4](https://github.com/krOoze/Hello_Triangle/blob/dxgi_interop/src/WSI/DxgiWsi.h)
 - [DirectX 12 Programming Guide](https://learn.microsoft.com/en-us/windows/win32/direct3d12/directx-12-programming-guide)
+- [WinPixEventRuntime](https://devblogs.microsoft.com/pix/winpixeventruntime/) · [PIX programmatic capture](https://devblogs.microsoft.com/pix/programmatic-capture/) · [pixtool](https://devblogs.microsoft.com/pix/pixtool/)
 - [SwapChainPanel Interop (`ISwapChainPanelNative` in `Microsoft.UI.Xaml` namespace)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/win32/microsoft.ui.xaml.media.dxinterop/nn-microsoft-ui-xaml-media-dxinterop-iswapchainpanelnative)
 - https://github.com/microsoft/DirectX-Graphics-Samples
 
