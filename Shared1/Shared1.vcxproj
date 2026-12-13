@@ -81,7 +81,6 @@
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="DeviceResources.cpp" />
     <ClCompile Include="BasicItem.cpp">
       <SubType>Code</SubType>
       <DependentUpon>BasicItem.idl</DependentUpon>
@@ -93,7 +92,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
-    <ClInclude Include="DeviceResources.h" />
     <ClInclude Include="BasicItem.h">
       <SubType>Code</SubType>
       <DependentUpon>BasicItem.idl</DependentUpon>
@@ -112,7 +110,6 @@
     </Midl>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Direct3D.D3D12" />
     <PackageReference Include="Microsoft.Windows.CppWinRT" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />

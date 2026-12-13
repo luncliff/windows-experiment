@@ -7,12 +7,10 @@ Scope: Items here are intentionally deferred until after Shared1 static library 
 Objectives:
 - Provide projected (WinRT) surfaces for stable ViewModel & service APIs.
 - Encapsulate legacy COM interop behind modern async-friendly wrappers.
-- Consolidate DirectX device management and interop helpers.
 
 ## 2. DirectX / Graphics Consolidation
-- Inventory current `DX` namespace utilities (responsibilities, dependencies).
-- Implement abstraction boundary (factory or service pattern) that shields UI from device recreation details.
-- Add test harness for device lost simulation (skip gracefully if unsupported environment).
+- Investigate sharing image contents with Vulkan ([#4](https://github.com/luncliff/windows-experiment/issues/4)); see the [current DeviceResources boundary](./graphics-design.md).
+- Manually validate physical GPU removal/TDR and multi-monitor DPI transitions; native tests already cover D3D12 runtime device removal.
 
 ## 3. Logging Enhancements
 - Evaluate log volume per channel (heuristic counters in debug builds).
@@ -32,7 +30,6 @@ Objectives:
 - Unit test harness for simulated failure injection (mock adapter? optional test-only hooks).
 
 ## 6. Documentation Roadmap
-- Create `graphics-design.md` once DirectX migration starts.
 - Create `logging-rotation-design.md` for size governance strategy.
 - Expand README with a dedicated "Architecture Overview" after Shared2 surfaces stabilize.
 

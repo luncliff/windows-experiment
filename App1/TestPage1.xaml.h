@@ -1,10 +1,10 @@
 #pragma once
 #include "TestPage1.g.h"
 
-#include "../Shared1/DeviceResources.h"
-
-#include <microsoft.ui.xaml.media.dxinterop.h> // ISwapChainPanelNative for Microsoft namespace
-#include <winrt/Shared1.h>                     // generated file from Shared1 project
+#include <winrt/Shared1.h>
+#include <winrt/Shared2.h>
+#include "..\Shared2\DeviceResourcesInterop.h"
+#include <microsoft.ui.xaml.media.dxinterop.h>
 
 namespace winrt::App1::implementation {
 using Microsoft::UI::Xaml::DispatcherTimer;
@@ -14,12 +14,26 @@ using winrt::Microsoft::UI::Xaml::SizeChangedEventArgs;
 using winrt::Windows::Foundation::IInspectable;
 using winrt::Windows::Foundation::TimeSpan;
 
-struct TestPage1 : TestPage1T<TestPage1>, DX::IDeviceNotify {
+struct TestPage1 : TestPage1T<TestPage1> {
   private:
-    DX::DeviceResources resources{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_D24_UNORM_S8_UINT, 2};
-    winrt::com_ptr<ISwapChainPanelNative> bridge = nullptr;
+    Shared2::DeviceResources resources{nullptr};
     Shared1::BasicViewModel viewmodel0{nullptr};
     DispatcherTimer timer0{};
+    com_ptr<::Shared2::Interop::IDeviceResourcesNative> native;
+    com_ptr<ISwapChainPanelNative> bridge;
+    Shared2::DeviceResources::DeviceLost_revoker deviceLostRevoker;
+    Shared2::DeviceResources::DeviceRestored_revoker deviceRestoredRevoker;
+    bool active{};
+    bool graphicsFailed{};
+    uint64_t frameCount{};
+
+    void start_graphics();
+    void stop_graphics();
+    void resize_panel();
+    void attach_swap_chain();
+    void report_graphics_error(hresult_error const& error, wchar_t const* operation);
+    void on_device_lost(Shared2::DeviceResources const&, IInspectable const&);
+    void on_device_restored(Shared2::DeviceResources const&, IInspectable const&);
 
   public:
     TestPage1() noexcept(false);
@@ -29,12 +43,12 @@ struct TestPage1 : TestPage1T<TestPage1>, DX::IDeviceNotify {
 
     void on_test_button_click(IInspectable const&, RoutedEventArgs const&);
     void panel0_size_changed(IInspectable const&, SizeChangedEventArgs const&);
+    void panel0_loaded(IInspectable const&, RoutedEventArgs const&);
+    void panel0_unloaded(IInspectable const&, RoutedEventArgs const&);
+    void panel0_scale_changed(Microsoft::UI::Xaml::Controls::SwapChainPanel const&, IInspectable const&);
     void on_timer_tick(IInspectable const&, IInspectable const&);
 
     Shared1::BasicViewModel ViewModel() noexcept;
-
-    void OnDeviceLost() noexcept override;
-    void OnDeviceRestored() noexcept override;
 };
 } // namespace winrt::App1::implementation
 

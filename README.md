@@ -36,7 +36,7 @@ The Windows App Runtime framework must be installed to run the apps. Visual Stud
 Build the solution file
 
 - [Shared1](./Shared1/Shared1.vcxproj) implements some Models and ViewModels
-- [Shared2](./Shared2/Shared2.vcxproj) implements DirectX 12 device resources (DLL)
+- [Shared2](./Shared2/Shared2.vcxproj) exports the [DeviceResources runtime class](./Shared2/DeviceResources.idl) for resource lifetime and recovery, plus a small [native interop contract](./Shared2/DeviceResourcesInterop.h) for D3D12 access through `winrt::com_ptr`. App1 owns XAML integration and the clear-color example; neither consumer includes Shared2 implementation headers.
 - [App1](./App1/App1.vcxproj) implements the application. It is a [single-project MSIX](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/single-project-msix) ([Package.appxmanifest](./App1/Package.appxmanifest))
 - [UnitTestApp1](./UnitTestApp1/UnitTestApp1.vcxproj) and [UITests](./UITests/UITests.csproj) are the tests
 
@@ -76,6 +76,8 @@ dotnet test UITests/UITests.csproj
 - `APP1_CONFIGURATION`: Debug (default) or Release. Which build to register
 - `APP1_AUMID`: skip the registration and launch this already registered app user model id
 
+If Windows rejects registration with `0x80073CFB` after an activation-manifest change, the installed development package has the same identity and version. Deploy with a higher package version, or test a separate development identity; neither requires deleting the existing app's data.
+
 ### Deploy
 
 [publish.ps1](./scripts/publish.ps1) builds the `.msixbundle` of App1. It is unsigned unless `-CertificateThumbprint` is given. The [deploy workflow](./.github/workflows/deploy.yml) passes the `CODESIGN_THUMBPRINT` repository variable, so set it to sign the bundle on the `CodeSign` runner.
@@ -95,6 +97,7 @@ dotnet test UITests/UITests.csproj
 - [GitHub-hosted runner images](https://github.com/actions/runner-images) (`windows-latest` is Windows Server 2025 with Visual Studio 2026)
 - UI Automation tests
   - https://github.com/FlaUI/FlaUI
+  - [WinUI NavigationViewItem selection invokes navigation](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/NavigationView/NavigationViewItemAutomationPeer.cpp)
   - [UI Automation overview](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-uiautomationoverview)
   - [AutomationProperties.AutomationId](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.automation.automationproperties.automationid)
 
@@ -120,6 +123,11 @@ Could not install package 'CommunityToolkit.WinUI.Controls.Primitives 8.2.250402
 
 #### DirectX & DXGI Interop
 
+- [DeviceResources: the Shared2 / App1 boundary](./graphics-design.md) — activation, swap-chain ownership, and how this differs from Vulkan image sharing
+- [MIDL 3.0 and native interop](https://learn.microsoft.com/en-us/uwp/midl-3/intro#use-cases-for-midl-30) · [Author APIs with C++/WinRT](https://learn.microsoft.com/en-us/windows/apps/develop/cpp-winrt/author-apis)
+- Microsoft implementation examples: [DirectML DeviceResources](https://github.com/microsoft/DirectML/blob/master/Samples/DirectMLSuperResolution/DeviceResources.cpp), [D3D12HelloTriangle](https://github.com/microsoft/DirectX-Graphics-Samples/blob/master/Samples/Desktop/D3D12HelloWorld/src/HelloTriangle/D3D12HelloTriangle.cpp), [D3D12HelloFrameBuffering](https://github.com/microsoft/DirectX-Graphics-Samples/blob/master/Samples/Desktop/D3D12HelloWorld/src/HelloFrameBuffering/D3D12HelloFrameBuffering.cpp)
+- [SwapChainPanel composition scale changes](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.swapchainpanel.compositionscalechanged) · [D3D12 runtime device-removal testing](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12device5-removedevice)
+- [DXGI shared handles](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_2/nf-dxgi1_2-idxgiresource1-createsharedhandle) · [DXGI/Vulkan example from #4](https://github.com/krOoze/Hello_Triangle/blob/dxgi_interop/src/WSI/DxgiWsi.h)
 - [DirectX 12 Programming Guide](https://learn.microsoft.com/en-us/windows/win32/direct3d12/directx-12-programming-guide)
 - [SwapChainPanel Interop (`ISwapChainPanelNative` in `Microsoft.UI.Xaml` namespace)](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/win32/microsoft.ui.xaml.media.dxinterop/nn-microsoft-ui-xaml-media-dxinterop-iswapchainpanelnative)
 - https://github.com/microsoft/DirectX-Graphics-Samples

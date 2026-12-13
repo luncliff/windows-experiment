@@ -69,12 +69,9 @@
       <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
       <WarningLevel>Level4</WarningLevel>
       <PreprocessorDefinitions>DISABLE_XAML_GENERATED_MAIN;SPDLOG_USE_STD_FORMAT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(PkgWinPixEventRuntime)\Include\WinPixEventRuntime;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(PkgWinPixEventRuntime)\bin\$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>WinPixEventRuntime.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
@@ -214,11 +211,6 @@
     <PackageReference Include="Microsoft.Windows.CppWinRT" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
-    <!-- The package's build assets pick the UAP variant, which imports the *_APP CRT missing from a desktop-hosted WinUI 3 app -->
-    <PackageReference Include="WinPixEventRuntime" GeneratePathProperty="true" ExcludeAssets="build" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="$(PkgWinPixEventRuntime)\bin\$(Platform)\WinPixEventRuntime.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\NativeBinaries.targets" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
