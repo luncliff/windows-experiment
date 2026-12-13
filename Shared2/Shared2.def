@@ -1,7 +1,3 @@
 EXPORTS
-    ; Standard COM DLL exports
-    DllCanUnloadNow PRIVATE
-    
-    ; Resources creation functions
-    CreateCustomClassFactory
-    CreateDeviceResources
+    DllCanUnloadNow = WINRT_CanUnloadNow PRIVATE
+    DllGetActivationFactory = WINRT_GetActivationFactory PRIVATE

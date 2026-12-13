@@ -1,4 +1,5 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="WinPixEventRuntime.targets" />
   <!-- vcpkg installs during the build, so the DLLs must be globbed inside a target to be packaged -->
   <Target Name="IncludeNativeBinaries" BeforeTargets="AssignTargetPaths" DependsOnTargets="VcpkgInstallManifestDependencies">
     <MSBuild Projects="$(MSBuildThisFileDirectory)Shared2\Shared2.vcxproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);Platform=$(Platform)">

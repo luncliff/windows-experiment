@@ -12,7 +12,7 @@ Canonical channels (initial set):
 
 Open Questions:
 1. Do we collapse Core + Persistence? (Depends on volume; evaluate after instrumentation)
-2. Should DX move to a separate future graphics module before projection? (Likely with Shared2)
+2. DX ownership moved to Shared2; see the [graphics design](./graphics-design.md).
 3. Introduce keyword bitmask usage vs event name categorization? (Prototype both.)
 
 Decision Recording Rules:
@@ -102,7 +102,6 @@ References:
 
 Projected Types Candidates:
 - Stable ViewModel wrappers exposing bindable properties with change notifications.
-- Graphics device service (if exposing DX interop to other languages is desired).
 - Settings service with async load/save operations returning `IAsyncAction` / `IAsyncOperation<T>`.
 
 WinRT Surface Guidelines:
@@ -113,20 +112,9 @@ Interop / COM Considerations:
 - Legacy COM wrappers should remain internal to Shared2 implementation namespace until stable.
 - Evaluate need for `apartment_context` utilities if providing async cross-thread projections.
 
-## 5. DX Namespace Transition Plan
+## 5. DirectX Device Resources
 
-Current State:
-- `DX` utilities validate build flags & device creation in PoC.
-
-Transition Triggers:
-- Need for multi-project reuse.
-- Need for test harness to simulate device loss paths.
-- Introduction of advanced diagnostics (PIX markers, GPU counters) requiring structured injection.
-
-Migration Steps Outline:
-1. Document existing responsibilities (device creation, swap chain binding) – TODO
-2. Introduce an interface-like abstract boundary in Shared1 (optional) – maybe skip until projection.
-3. Move implementation to Shared2 with WinRT-friendly factory functions.
+The [graphics design](./graphics-design.md) records the Shared2 projection and the boundary with App1.
 
 ---
 (End of developer-concerns scratchpad)

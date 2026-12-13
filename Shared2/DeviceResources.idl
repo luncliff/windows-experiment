@@ -1,0 +1,19 @@
+namespace Shared2 {
+
+runtimeclass DeviceResources {
+    DeviceResources();
+    DeviceResources(Windows.Graphics.DirectX.DirectXPixelFormat backBufferFormat,
+                    Windows.Graphics.DirectX.DirectXPixelFormat depthBufferFormat,
+                    UInt32 backBufferCount, Boolean allowTearing);
+
+    void Resize(Windows.Graphics.SizeInt32 size);
+    Windows.Graphics.SizeInt32 OutputSize{ get; };
+    Boolean Prepare();
+    Boolean Present();
+    void WaitForGpu();
+    void RecreateDevice();
+    event Windows.Foundation.TypedEventHandler<DeviceResources, Object> DeviceLost;
+    event Windows.Foundation.TypedEventHandler<DeviceResources, Object> DeviceRestored;
+}
+
+}

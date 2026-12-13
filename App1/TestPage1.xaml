@@ -9,11 +9,12 @@
     mc:Ignorable="d">
 
     <SwapChainPanel x:Name="SwapChainPanel0"
+                    Loaded="panel0_loaded"
+                    Unloaded="panel0_unloaded"
+                    CompositionScaleChanged="panel0_scale_changed"
                     SizeChanged="panel0_size_changed"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    Width="1280" MinWidth="800"
-                    Height="720" MinHeight="600">
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
         <!--...-->
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -39,6 +40,9 @@
                    Text="Click the button to test functionality" 
                    FontSize="12"
                    Foreground="Gray" />
+            <TextBlock x:Name="GraphicsStatusText"
+                   Text="Graphics: waiting for layout"
+                   TextWrapping="Wrap" />
         </StackPanel>
     </SwapChainPanel>
 </Page>

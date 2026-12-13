@@ -18,6 +18,7 @@ public abstract class AppFixture
 
     protected Window MainWindow { get; private set; } = null!;
     protected ConditionFactory By => _automation!.ConditionFactory;
+    protected Process AppProcess => Process.GetProcessById(_app!.ProcessId);
 
     [AssemblyInitialize]
     public static void RegisterApp(TestContext _)
@@ -89,7 +90,7 @@ public abstract class AppFixture
     /// <summary>Selects a NavigationView entry by its visible name or AutomationId (the Settings item's name is localized).</summary>
     protected void Navigate(string nameOrId) =>
         (MainWindow.FindFirstDescendant(By.ByName(nameOrId).Or(By.ByAutomationId(nameOrId)))
-        ?? throw new AssertFailedException($"No navigation item '{nameOrId}'")).Click();
+        ?? throw new AssertFailedException($"No navigation item '{nameOrId}'")).Patterns.SelectionItem.Pattern.Select();
 }
 
 static class Retry
