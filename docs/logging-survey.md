@@ -6,6 +6,7 @@
 
 ## 1. Recommendation
 
+- **Windows-native alternative: W.** `LoggingChannel` per module, `FileLoggingSession`, `tracerpt` for text. No library, same API in C#. Design and probe results: [logging-design-winrt.md](./logging-design-winrt.md). Preferred if ETL plus `tracerpt` is acceptable.
 - **First choice: C. Small in-house logger in Shared1.** About 80 lines. `std::format`, `std::wformat_string`, Win32. No dependency.
 - **Library alternative: plog.** Smallest maintained library with native `wchar_t` on Windows. Header-only, no dependency.
 - **Fallback: keep spdlog.** Fix the format-backend mismatch only.
@@ -76,7 +77,7 @@ flowchart LR
   - Use: route WinRT failures into the logger with one assignment at startup.
   - Source only: [cppwinrt base_error.h](https://github.com/microsoft/cppwinrt/blob/master/strings/base_error.h). Not on Microsoft Learn ([Error handling with C++/WinRT](https://learn.microsoft.com/en-us/windows/uwp/cpp-and-winrt-apis/error-handling) does not mention it).
 - **WIL:** not a logger. `wil::SetResultLoggingCallback` forwards WIL failures ([wiki](https://github.com/microsoft/wil/wiki/Error-logging-and-observation)). Repo does not use WIL. Not needed now.
-- **Conclusion:** WinRT logging good for ETW tracing (timing, activities, WPA next to PIX). Not a general logger for stdout, file, test capture. Wrapper code with no gain.
+- **Conclusion:** WinRT logging good for ETW tracing (timing, activities, WPA next to PIX). No in-app stdout or text file. Wrapping it in an own interface: no gain. Using it directly: option W, [logging-design-winrt.md](./logging-design-winrt.md).
 
 ```mermaid
 classDiagram
