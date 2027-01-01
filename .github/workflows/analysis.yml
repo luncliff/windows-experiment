@@ -44,7 +44,7 @@ jobs:
       - uses: darenm/Setup-VSTest@v1.3
       - uses: SonarSource/sonarqube-scan-action/install-build-wrapper@v8
 
-      - uses: lukka/run-vcpkg@v11.5
+      - uses: lukka/run-vcpkg@v11.7
         with:
           vcpkgDirectory: "C:/vcpkg"
           vcpkgGitCommitId: "9eec002df1cd109f8f104cd966a763daf9751489" # 2026.10.16
