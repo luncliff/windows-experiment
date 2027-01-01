@@ -42,7 +42,7 @@ jobs:
         with:
           msbuild-architecture: x64
       - uses: darenm/Setup-VSTest@v1.3
-      - uses: SonarSource/sonarqube-scan-action/install-build-wrapper@v8
+      - uses: SonarSource/sonarqube-scan-action/install-build-wrapper@v9
 
       - uses: lukka/run-vcpkg@v11.5
         with:
@@ -83,7 +83,7 @@ jobs:
           key: "vcpkg-${{ runner.os }}"
           path: "${{ github.workspace }}/packages"
 
-      - uses: SonarSource/sonarqube-scan-action@v8
+      - uses: SonarSource/sonarqube-scan-action@v9
         with: # todo: separate sonar.links.ci for triggers
           args: >
             --define "sonar.token=${{ secrets.SONAR_TOKEN }}"
